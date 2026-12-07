@@ -66,14 +66,22 @@ Rejets du nettoyage :
 311 lignes lues, 287 retenues.
 
 - **Appels API** : 8 (un par site, grâce à un dictionnaire de cache).
-- **Corrélation intérieur/extérieur tous sites** : A_COMPLETER
-- **Classement des 5 sites les mieux isolés** : A_COMPLETER (copier le tableau de la console)
+- **Corrélation intérieur/extérieur tous sites** : 0.081
+- **Classement des 5 sites les mieux isolés** :
+
+| Site | Nb relevés | Temp. int. moyenne | Écart moyen | Écart-type | Corrélation |
+|---|---|---|---|---|---|
+| Depot Alpes | 38 | 19.76 | 10.53 | 3.50 | -0.090 |
+| Entrepot Est | 43 | 20.49 | 12.65 | 3.32 | -0.027 |
+| Entrepot Sud | 36 | 20.88 | 9.19 | 3.09 | 0.027 |
+| Depot Atlantique | 38 | 20.67 | 9.45 | 3.40 | 0.041 |
+| Entrepot Ouest | 44 | 20.72 | 10.32 | 2.97 | 0.116 |
 
 ## 7. Le site le mieux isolé
 
-Le site le mieux isolé est **A_COMPLETER**, avec une corrélation de **A_COMPLETER**
+Le site le mieux isolé est **Depot Alpes**, avec une corrélation de **-0.09**
 entre sa température intérieure et la température extérieure et un écart-type de
-**A_COMPLETER** °C. Plus la corrélation est proche de 0, moins l'intérieur dépend de
+**3.5** °C. Plus la corrélation est proche de 0, moins l'intérieur dépend de
 la météo ; plus l'écart-type est petit, plus la température est stable.
 
 ## 8. Répartition du travail
