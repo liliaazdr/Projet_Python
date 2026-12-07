@@ -6,12 +6,14 @@ import numpy as np
 import pandas as pd
 
 
+# index=False : on n'ajoute pas de colonne de numeros (0, 1, 2...) dans le CSV
 def ecrire_csv(df, chemin="rapport.csv"):
     """Écrit le tableau dans un CSV, sans colonne d'index. Renvoie le chemin."""
     df.to_csv(chemin, index=False, encoding="utf-8")
     return chemin
 
 
+# Le JSON refuse les nombres NumPy et les valeurs vides (NaN) : on les convertit avant d'ecrire
 def _convertir(valeur):
     """Rend une valeur compatible JSON : types NumPy convertis, NaN remplacé par None."""
     if isinstance(valeur, dict):
@@ -30,6 +32,7 @@ def _convertir(valeur):
     return valeur
 
 
+# ensure_ascii=False garde les accents lisibles, indent=2 rend le fichier facile a lire
 def ecrire_json(donnees, chemin="rapport.json"):
     """Écrit un dictionnaire dans un fichier JSON lisible (accents conservés)."""
     with open(chemin, "w", encoding="utf-8") as fichier:
