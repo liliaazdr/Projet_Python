@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 
 
+# ecart = interieur - exterieur : positif si l'entrepot est plus chaud que dehors
 def ajouter_ecart(df):
     """Ajoute la colonne 'ecart' = température intérieure - température extérieure."""
     df = df.copy()
@@ -16,6 +17,7 @@ def ecart_type_par_site(df):
             for site, g in df.groupby("site")}
 
 
+# np.corrcoef renvoie une matrice 2x2 : la correlation est a l'element [0, 1]
 def correlation_par_site(df):
     """Corrélation (np.corrcoef) entre température intérieure et extérieure, par site.
 
@@ -41,6 +43,7 @@ def correlation_globale(df):
     return round(float(np.corrcoef(exploitable["temp"], exploitable["temp_ext"])[0, 1]), 3)
 
 
+# groupby + agg : plusieurs statistiques calculees d'un coup pour chaque site
 def stats_par_site(df):
     """Premier groupby : plusieurs statistiques par site (agg).
 
@@ -65,6 +68,7 @@ def stats_par_jour(df):
     ).round(2)
 
 
+# Plus la correlation est proche de 0, moins l'interieur suit la meteo : mieux isole
 def classement_top5(stats):
     """Les 5 sites les mieux isolés : corrélation la plus faible d'abord.
 
@@ -74,6 +78,7 @@ def classement_top5(stats):
     return classement.head(5)
 
 
+# Le site mieux isole est le premier du classement ; on renvoie aussi ses chiffres pour le README
 def site_mieux_isole(stats):
     """Le site le mieux isolé, avec les chiffres qui le justifient, ou None."""
     top = classement_top5(stats)
