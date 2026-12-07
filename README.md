@@ -1,91 +1,143 @@
-# Capteurs d'entrepôt : températures internes vs météo extérieure
+Capteurs d'entrepôt : comparaison des températures intérieures et extérieures
 
-Projet Python (Sujet 2) réalisé par Lilia, Tristan, Nora et Chorouk.
+**Projet Python – Sujet 2**
 
-## 1. Ce que fait le programme
+Réalisé par Lilia, Tristan, Nora et Chorouk.
 
-Le programme lit `donnees.csv` (311 relevés de température de 8 entrepôts, en °C et en °F),
-le nettoie, récupère la température extérieure de chaque site via l'API Open-Meteo,
-puis compare l'intérieur à l'extérieur pour savoir quel entrepôt est le mieux isolé.
+## 1. Présentation du projet
 
-Il produit trois sorties : un bilan dans la console, `rapport.csv` et `rapport.json`.
+Ce projet a pour objectif d'étudier les variations de température à l'intérieur de plusieurs entrepôts et de les comparer aux conditions météorologiques extérieures.
 
-## 2. Installation
+À partir du fichier `donnees.csv`, qui contient 311 relevés provenant de 8 entrepôts, le programme effectue plusieurs étapes :
+
+- Lecture et nettoyage des données afin de garantir leur fiabilité.
+- Récupération des températures extérieures de chaque site grâce à l'API Open-Meteo.
+- Analyse des écarts entre les températures intérieures et extérieures.
+- Comparaison des différents entrepôts pour identifier ceux qui semblent les mieux isolés.
+
+Les résultats sont ensuite présentés dans la console et exportés dans deux fichiers : `rapport.csv` et `rapport.json`.
+
+## 2. Installation du projet
+
+Pour commencer, il faut récupérer le projet depuis GitHub :
 
 ```bash
 git clone https://github.com/liliaazdr/Projet_Python.git
 cd Projet_Python
+```
+
+Il est ensuite recommandé de créer un environnement virtuel pour installer les dépendances sans modifier la configuration Python de son ordinateur.
+
+```bash
 python3 -m venv .venv
-source .venv/bin/activate        # Windows : .venv\Scripts\activate
+source .venv/bin/activate
+```
+
+Sur Windows, la commande d'activation est différente :
+
+```bash
+.venv\Scripts\activate
+```
+
+Enfin, installer les bibliothèques nécessaires au fonctionnement du programme :
+
+```bash
 pip install -r requirements.txt
 ```
 
-## 3. Lancement
+## 3. Exécution du programme
+
+Une fois l'installation terminée, le programme peut être lancé avec la commande suivante :
 
 ```bash
 python main.py
 ```
 
-(Une connexion Internet est nécessaire pour l'API Open-Meteo.)
+Le traitement s'effectue automatiquement : lecture du fichier CSV, nettoyage des données, récupération des informations météorologiques, analyse et export des résultats.
 
-## 4. Structure du projet
+**À noter :** une connexion Internet est nécessaire pour accéder à l'API Open-Meteo et récupérer les températures extérieures.
 
-| Fichier | Rôle |
+## 4. Organisation des fichiers
+
+Le projet est organisé en plusieurs modules Python, chacun ayant un rôle précis. Cette organisation permet de séparer les différentes étapes du traitement et de faciliter la lecture du code.
+
+| Fichier | Description |
 |---|---|
-| `main.py` | Point d'entrée : enchaîne les modules et affiche le bilan |
-| `traitement/lecture.py` | Lecture, exploration et nettoyage du CSV |
-| `traitement/enrichissement.py` | Appels à l'API Open-Meteo (un appel par site) |
-| `traitement/analyse.py` | Écarts, groupby, calculs NumPy, classement |
-| `traitement/export.py` | Écriture de `rapport.csv` et `rapport.json` |
+| `main.py` | Lance le programme et coordonne les différentes étapes du traitement. |
+| `traitement/lecture.py` | Gère la lecture du fichier CSV, l'exploration des données et leur nettoyage. |
+| `traitement/enrichissement.py` | Récupère les températures extérieures à partir de l'API Open-Meteo. |
+| `traitement/analyse.py` | Effectue les calculs, étudie les écarts de température et établit le classement des entrepôts. |
+| `traitement/export.py` | Génère les fichiers de résultats aux formats CSV et JSON. |
 
-## 5. Choix de nettoyage
+## 5. Nettoyage et préparation des données
 
-Ordre des tests : champ vide, horodatage, unité, température lisible, conversion F vers C,
-plage, doublon. L'ordre compte : les compteurs par motif seraient faux autrement.
+Avant de commencer l'analyse, les données sont vérifiées et nettoyées afin d'éviter que des valeurs incorrectes ne faussent les résultats.
 
-- **Fahrenheit** : mesures valides, converties en °C `(F - 32) x 5/9` **avant** le test de plage.
-  Sans cela, 12 relevés valides auraient été écartés à tort.
-- **Plage** : températures gardées entre -20 et 60 °C.
-- **Doublon** : même `(site, horodatage)`, même si la valeur diffère. On garde la première ligne.
-- **Virgule décimale** (`21,5`) : lisible, donc convertie en `21.5`.
-- **Latitude/longitude vides** : complétées depuis les autres lignes du même site.
-- **Texte** : espaces retirés, nom de site en casse homogène.
+Plusieurs contrôles sont effectués successivement : vérification des champs obligatoires, format de l'horodatage, unité de température, lisibilité de la valeur, conversion éventuelle, contrôle des plages de température et détection des doublons.
 
-## 6. Résultats
+Voici les principales règles appliquées :
 
-Rejets du nettoyage :
+- **Valeurs manquantes :** les lignes contenant des champs obligatoires vides sont écartées.
+- **Format des températures :** les valeurs contenant une virgule comme séparateur décimal (par exemple `21,5`) sont converties au format numérique classique (`21.5`).
+- **Conversion Fahrenheit / Celsius :** les températures exprimées en Fahrenheit sont converties en degrés Celsius avec la formule `(F - 32) × 5/9`. Cette conversion est réalisée avant la vérification des plages de température, afin de ne pas rejeter des mesures pourtant valides. Cela a notamment permis de conserver 12 relevés qui auraient autrement été considérés comme hors plage.
+- **Contrôle des températures :** seules les valeurs comprises entre -20 °C et 60 °C sont conservées.
+- **Détection des doublons :** deux relevés sont considérés comme identiques lorsqu'ils possèdent le même site et le même horodatage. En cas de doublon, seule la première ligne est conservée.
+- **Coordonnées géographiques :** lorsque la latitude ou la longitude est manquante, elle est récupérée à partir des autres relevés du même site.
+- **Uniformisation du texte :** les espaces inutiles sont supprimés et les noms des sites sont harmonisés pour éviter les différences d'écriture.
 
-| Motif | Lignes |
-|---|---|
-| champ_vide | 4 |
-| temperature_illisible | 7 |
-| hors_plage | 3 |
-| doublon | 10 |
-| **Total** | **24 sur 311 (7,7 %)** |
+L'ordre de ces vérifications est important, notamment pour garantir la cohérence des statistiques de nettoyage et du nombre de lignes rejetées pour chaque motif.
 
-311 lignes lues, 287 retenues.
+## 6. Résultats du nettoyage
 
-- **Appels API** : 8 (un par site, grâce à un dictionnaire de cache).
-- **Corrélation intérieur/extérieur tous sites** : A_COMPLETER
-- **Classement des 5 sites les mieux isolés** : A_COMPLETER (copier le tableau de la console)
+Sur les 311 relevés présents dans le fichier initial, 287 ont été conservés après le nettoyage.
 
-## 7. Le site le mieux isolé
+Le détail des lignes écartées est présenté ci-dessous :
 
-Le site le mieux isolé est **A_COMPLETER**, avec une corrélation de **A_COMPLETER**
-entre sa température intérieure et la température extérieure et un écart-type de
-**A_COMPLETER** °C. Plus la corrélation est proche de 0, moins l'intérieur dépend de
-la météo ; plus l'écart-type est petit, plus la température est stable.
+| Motif du rejet | Nombre de lignes |
+|---|---:|
+| Champs manquants | 4 |
+| Température illisible | 7 |
+| Température hors plage | 3 |
+| Doublons | 10 |
+| **Total des lignes rejetées** | **24** |
+
+Au total, 7,7 % des données initiales ont été écartées, tandis que 92,3 % ont pu être utilisées pour l'analyse.
+
+**Récupération des données météorologiques :**
+
+Le programme effectue 8 appels à l'API Open-Meteo, soit un appel par entrepôt. Un système de cache basé sur un dictionnaire permet de conserver les résultats déjà récupérés et d'éviter les appels inutiles.
+
+**Résultats de l'analyse :**
+
+- Corrélation entre les températures intérieures et extérieures, tous sites confondus : À COMPLÉTER.
+- Classement des 5 entrepôts présentant les meilleurs résultats en matière d'isolation : À COMPLÉTER.
+
+## 7. Identification de l'entrepôt le mieux isolé
+
+L'objectif final du projet est de déterminer quel entrepôt semble le moins influencé par les variations de température extérieure.
+
+Pour cela, deux indicateurs sont principalement étudiés :
+
+- **Le coefficient de corrélation :** il permet de mesurer le lien entre les variations de température intérieure et extérieure. Une corrélation proche de 0 indique une faible relation linéaire entre les deux températures.
+- **L'écart-type des températures intérieures :** il permet d'évaluer la stabilité de la température dans l'entrepôt. Plus il est faible, moins la température intérieure varie.
+
+D'après les résultats obtenus, l'entrepôt présentant les meilleures caractéristiques d'isolation est **À COMPLÉTER**.
+
+Il présente une corrélation de **À COMPLÉTER** et un écart-type de **À COMPLÉTER °C**.
+
+Ces deux indicateurs permettent ainsi de comparer les différents sites et d'identifier celui dont la température intérieure semble la plus indépendante des conditions météorologiques extérieures.
 
 ## 8. Répartition du travail
 
-| Membre | Partie |
+Le projet a été réalisé en équipe, avec une répartition des tâches entre les différents membres afin de développer les différentes fonctionnalités en parallèle.
+
+| Membre | Travail réalisé |
 |---|---|
-| Lilia | `lecture.py`, `enrichissement.py`, `main.py` |
-| Tristan | `analyse.py` |
-| Nora | `export.py` |
-| Chorouk | README, tests de l'API et de l'installation |
+| Lilia | Lecture et nettoyage des données (`lecture.py`), récupération des données météorologiques (`enrichissement.py`) et coordination du programme principal (`main.py`). |
+| Tristan | Développement de la partie analyse des données et des calculs statistiques (`analyse.py`). |
+| Nora | Développement de la génération et de l'export des rapports CSV et JSON (`export.py`). |
+| Chorouk | Rédaction de la documentation, tests de l'API et vérification de l'installation du projet. |
 
-## 9. Outils
+---
 
-Le projet a été réalisé avec l'aide de Claude (Anthropic), comme le permettent les consignes.
-Chaque membre a relu et testé sa partie.
+*Projet réalisé dans le cadre du cours de Python.*
