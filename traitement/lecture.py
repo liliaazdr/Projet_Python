@@ -83,8 +83,15 @@ def nettoyer(df):
     rejets["unite_invalide"] = int(masque.sum())
     df = df[~masque].copy()
 
+    # Compléter les coordonnées manquantes par site
+    df = completer_coordonnees(df)
+
     # Vérification des coordonnées géographiques
-    masque = ~(df["latitude"].between(-90, 90) & df["longitude"].between(-180, 180))
+    masque = ~(df["latitude"].between(-90, 90) &
+               df["longitude"].between(-180, 180))
+
+    rejets["coordonnees_invalides"] = int(masque.sum())
+    df = df[~masque].copy()
 
     rejets["coordonnees_invalides"] = int(masque.sum())
     df = df[~masque].copy()
