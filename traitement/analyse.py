@@ -7,6 +7,7 @@ import pandas as pd
 def ajouter_ecart(df):
     """Ajoute la colonne 'ecart' = température intérieure - température extérieure."""
     df = df.copy()
+    df["temp_ext"] = pd.to_numeric(df["temp_ext"], errors="coerce")
     df["ecart"] = (df["temp"] - df["temp_ext"]).round(2)
     return df
 
@@ -40,6 +41,8 @@ def correlation_globale(df):
     exploitable = df.dropna(subset=["temp_ext"])
     if len(exploitable) < 3:
         return None
+    if np.std(exploitable["temp"]) == 0 or np.std(exploitable["temp_ext"]) == 0:
+        return None
     return round(float(np.corrcoef(exploitable["temp"], exploitable["temp_ext"])[0, 1]), 3)
 
 
@@ -55,7 +58,7 @@ def stats_par_site(df):
         ecart_moyen=("ecart", "mean"),
         ecart_type=("temp", lambda s: float(np.std(s.to_numpy()))),
     ).round(2)
-    stats["correlation"] = pd.Series(correlation_par_site(df))
+    stats["correlation"] = pd.Series(correlation_par_site(df), dtype=float)
     return stats
 
 
@@ -68,19 +71,21 @@ def stats_par_jour(df):
     ).round(2)
 
 
-# Plus la correlation est proche de 0, moins l'interieur suit la meteo : mieux isole
+# Plus la correlation est proche de 0, moins l'interieur suit lineairement la meteo
 def classement_top5(stats):
-    """Les 5 sites les mieux isolés : corrélation la plus faible d'abord.
+    """Les 5 sites classés selon la corrélation la plus proche de zéro.
 
     En cas d'égalité, l'écart-type le plus petit (température la plus stable).
     """
-    classement = stats.dropna(subset=["correlation"]).sort_values(["correlation", "ecart_type"])
+    classement = stats.dropna(subset=["correlation"]).copy()
+    classement["correlation_absolue"] = classement["correlation"].abs()
+    classement = classement.sort_values(["correlation_absolue", "ecart_type"])
     return classement.head(5)
 
 
 # Le site mieux isole est le premier du classement ; on renvoie aussi ses chiffres pour le README
 def site_mieux_isole(stats):
-    """Le site le mieux isolé, avec les chiffres qui le justifient, ou None."""
+    """Le site estimé le mieux isolé, avec les chiffres qui le justifient, ou None."""
     top = classement_top5(stats)
     if top.empty:
         return None
@@ -106,4 +111,3 @@ if __name__ == "__main__":
     print(stats)
     print(stats_par_jour(test))
     print(classement_top5(stats))
-    print(site_mieux_isole(stats))
