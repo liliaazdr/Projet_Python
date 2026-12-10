@@ -59,15 +59,18 @@ def main():
         print("\nSite le mieux isolé : impossible à déterminer (pas de température extérieure)")
 
     # 5. Sorties
-    colonnes = ["site", "latitude", "longitude", "horodatage", "temperature_origine", "unite", "temp", "date", "temp_ext", "ecart"]
+    colonnes = ["site", "latitude", "longitude", "horodatage",
+                "temperature_origine", "unite", "temp",
+                "date", "temp_ext", "ecart"]
 
-tableau = enrichi[colonnes].rename(columns={
-    "temperature_origine": "temperature",
-    "temp": "temperature_celsius",
-    "temp_ext": "temperature_exterieure"
-})
+    tableau = enrichi[colonnes].rename(columns={
+        "temperature_origine": "temperature",
+        "temp": "temperature_celsius",
+        "temp_ext": "temperature_exterieure"
+    })
 
-export.ecrire_csv(tableau, DOSSIER / "rapport.csv")
+    export.ecrire_csv(tableau, DOSSIER / "rapport.csv")
+
     rapport = {
         "source": FICHIER,
         "lignes_lues": lues,
@@ -85,6 +88,7 @@ export.ecrire_csv(tableau, DOSSIER / "rapport.csv")
             "site_le_mieux_isole": meilleur,
         },
     }
+
     export.ecrire_json(rapport, DOSSIER / "rapport.json")
     print("\nFichiers écrits : rapport.csv, rapport.json")
 
