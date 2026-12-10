@@ -22,7 +22,7 @@ def main():
     propre, rejets = lecture.nettoyer(brut)
     lues, retenues = len(brut), len(propre)
     total_rejets = sum(rejets.values())
-    taux = round(100 * total_rejets / lues, 1)
+    taux = round(100 * total_rejets / lues, 1) if lues > 0 else 0
     print("\n=== NETTOYAGE ===")
     print("Lignes lues     :", lues)
     print("Lignes retenues :", retenues)
