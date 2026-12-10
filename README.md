@@ -96,3 +96,13 @@ Pour notre classement, nous utilisons la valeur absolue de la corrélation. Plus
 L'Entrepot Est arrive donc en première position avec notre méthode de classement.
 
 Cependant, le chauffage et la climatisation peuvent aussi avoir une influence sur les températures intérieures. Notre classement reste donc une estimation de l'isolation.
+
+## 8. Travail de groupe et répartition des commits
+
+Le projet a été réalisé en groupe. Une fois les différentes parties terminées, nous avons effectué quelques modifications pour améliorer le programme et vérifier qu'il répondait bien à toutes les consignes.
+
+Lors de cette phase finale, certains membres du groupe, notamment Nora et Tristan, ont rencontré des problèmes techniques avec GitHub. Ils pouvaient modifier le code, mais ne parvenaient pas à enregistrer leurs modifications ni à effectuer leurs commits.
+
+C'est pourquoi Lilia a effectué la majorité des derniers commits afin de centraliser les corrections et de finaliser le projet. Le nombre de commits sur GitHub n'est donc pas entièrement représentatif de la répartition du travail au sein du groupe.
+
+Nous avons également utilisé l'intelligence artificielle comme outil d'aide à la correction et à la vérification de notre code lors de la finalisation du projet.
