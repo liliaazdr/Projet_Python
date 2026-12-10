@@ -56,10 +56,14 @@ def completer_coordonnees(df):
 
 
 def nettoyer(df):
-"""Renvoie (DataFrame propre, dict des rejets par motif).
+def nettoyer(df):
+    """Renvoie (DataFrame propre, dict des rejets par motif).
 
     Ordre des tests (il décide des compteurs) :
-    1 champ vide -> 2 horodatage -> 3 unité -> coordonnées valides -> 4 température lisible -> conversion F->C -> 5 plage -> 6 doublon. """
+    1 champ vide -> 2 horodatage -> 3 unité
+    -> coordonnées valides -> 4 température lisible
+    -> conversion F->C -> 5 plage -> 6 doublon.
+    """
     rejets = {m: 0 for m in MOTIFS}
     df = normaliser(df)
 
