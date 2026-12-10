@@ -36,7 +36,7 @@ def _convertir(valeur):
 def ecrire_json(donnees, chemin="rapport.json"):
     """Écrit un dictionnaire dans un fichier JSON lisible (accents conservés)."""
     with open(chemin, "w", encoding="utf-8") as fichier:
-        json.dump(_convertir(donnees), fichier, ensure_ascii=False, indent=2)
+        json.dump(_convertir(donnees), fichier, ensure_ascii=False, indent=2, allow_nan=False)
     return chemin
 
 
