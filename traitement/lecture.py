@@ -56,7 +56,6 @@ def completer_coordonnees(df):
 
 
 def nettoyer(df):
-def nettoyer(df):
     """Renvoie (DataFrame propre, dict des rejets par motif).
 
     Ordre des tests (il décide des compteurs) :
@@ -92,9 +91,7 @@ def nettoyer(df):
 
     rejets["coordonnees_invalides"] = int(masque.sum())
     df = df[~masque].copy()
-
-    rejets["coordonnees_invalides"] = int(masque.sum())
-    df = df[~masque].copy()
+          
 
     # 4. température illisible (la virgule décimale est lisible : "21,5" -> 21.5)
     df["temp_brute"] = pd.to_numeric(df["temperature"].str.replace(",", ".", regex=False), errors="coerce")
