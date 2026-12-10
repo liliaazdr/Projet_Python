@@ -83,17 +83,3 @@ Le site le mieux isolé est **Depot Alpes**, avec une corrélation de **-0.09**
 entre sa température intérieure et la température extérieure et un écart-type de
 **3.5** °C. Plus la corrélation est proche de 0, moins l'intérieur dépend de
 la météo ; plus l'écart-type est petit, plus la température est stable.
-
-## 8. Répartition du travail
-
-| Membre | Partie |
-|---|---|
-| Lilia | `lecture.py`, `enrichissement.py`, `main.py` |
-| Tristan | `analyse.py` |
-| Nora | `export.py` |
-| Chorouk | README, tests de l'API et de l'installation |
-
-## 9. Outils
-
-Le projet a été réalisé avec l'aide de Claude (Anthropic), comme le permettent les consignes.
-Chaque membre a relu et testé sa partie.
