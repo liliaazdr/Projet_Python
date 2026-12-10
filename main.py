@@ -50,7 +50,7 @@ def main():
     print("Statistiques par site :")
     print(stats.to_string())
     print("\nCorrélation intérieur/extérieur (tous sites) :", corr_globale)
-    print("\nTop 5 des sites les mieux isolés (corrélation la plus faible) :")
+    print("\nTop 5 des sites les mieux isolés (corrélation la plus proche de zéro) :")
     print(top5.to_string())
     if meilleur:
         print(f"\nSite le mieux isolé : {meilleur['site']} "
