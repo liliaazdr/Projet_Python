@@ -18,7 +18,7 @@ def charger(chemin):
 def explorer(df):
     """Forme, colonnes, types, valeurs manquantes, colonnes à convertir."""
     vides = df.apply(lambda col: col.str.strip() == "").sum()
-        """Identification des colonnes qui devraient être numériques"""
+    #Identification des colonnes qui devraient être numériques
     a_convertir = []
     for col in ["latitude", "longitude", "temperature"]:
         if not pd.api.types.is_numeric_dtype(df[col]):
