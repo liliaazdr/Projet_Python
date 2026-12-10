@@ -6,7 +6,8 @@ TEMP_MIN, TEMP_MAX = -20.0, 60.0
 
 # Ordre des motifs = ordre des tests dans nettoyer()
 MOTIFS = ["champ_vide", "horodatage_illisible", "unite_invalide",
-          "temperature_illisible", "hors_plage", "doublon"]
+          "coordonnees_invalides", "temperature_illisible",
+          "hors_plage", "doublon"]
 
 
 def charger(chemin):
@@ -17,11 +18,10 @@ def charger(chemin):
 def explorer(df):
     """Forme, colonnes, types, valeurs manquantes, colonnes à convertir."""
     vides = df.apply(lambda col: col.str.strip() == "").sum()
-    # une colonne "devrait être numérique" si la majorité de ses valeurs le sont
+        """Identification des colonnes qui devraient être numériques"""
     a_convertir = []
     for col in ["latitude", "longitude", "temperature"]:
-        nb_num = pd.to_numeric(df[col].str.strip(), errors="coerce").notna().sum()
-        if nb_num < (df[col].str.strip() != "").sum():
+        if not pd.api.types.is_numeric_dtype(df[col]):
             a_convertir.append(col)
     return {
         "forme": df.shape,
@@ -45,19 +45,21 @@ def normaliser(df):
 def completer_coordonnees(df):
     """Latitude/longitude vides : reprises depuis les autres lignes du même site."""
     df = df.copy()
+
     for col in ["latitude", "longitude"]:
         num = pd.to_numeric(df[col], errors="coerce")
-        df[col] = num.groupby(df["site"]).transform(lambda s: s.fillna(s.mode().iloc[0]) if s.notna().any() else s)
+
+        complete = num.groupby(df["site"]).transform(lambda s: s.fillna(s.mode().iloc[0]) if s.notna().any() else s)
+        df[col] = num.where(df[col] != "", complete)
+
     return df
 
 
 def nettoyer(df):
-    """Renvoie (DataFrame propre, dict des rejets par motif).
+"""Renvoie (DataFrame propre, dict des rejets par motif).
 
     Ordre des tests (il décide des compteurs) :
-    1 champ vide -> 2 horodatage -> 3 unité -> 4 température lisible
-    -> conversion F->C -> 5 plage -> 6 doublon.
-    """
+    1 champ vide -> 2 horodatage -> 3 unité -> coordonnées valides -> 4 température lisible -> conversion F->C -> 5 plage -> 6 doublon. """
     rejets = {m: 0 for m in MOTIFS}
     df = normaliser(df)
 
@@ -77,8 +79,11 @@ def nettoyer(df):
     rejets["unite_invalide"] = int(masque.sum())
     df = df[~masque].copy()
 
-    # coordonnées complétées par site (pas un rejet)
-    df = completer_coordonnees(df)
+    # Vérification des coordonnées géographiques
+    masque = ~(df["latitude"].between(-90, 90) & df["longitude"].between(-180, 180))
+
+    rejets["coordonnees_invalides"] = int(masque.sum())
+    df = df[~masque].copy()
 
     # 4. température illisible (la virgule décimale est lisible : "21,5" -> 21.5)
     df["temp_brute"] = pd.to_numeric(df["temperature"].str.replace(",", ".", regex=False), errors="coerce")
